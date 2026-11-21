@@ -110,7 +110,11 @@ public class Navigator {
     private void ls(String[] args) {
         // TODO: print names of all child nodes of currentDirectory
         for (FileSystemNode child : currentDirectory.getChildren()) {
-            System.out.println(child);
+            if (child.getName().charAt(0) == '/') {
+                System.out.println(child.getName().substring(1));
+            } else {
+                System.out.println(child.getName());
+            }
         }
     }
 
@@ -138,16 +142,29 @@ public class Navigator {
      * and prints their paths.
      */
     private void find(String[] args) {
-        // TODO: use recursive search starting at currentDirectory
-        FolderNode head = currentDirectory;
-        if (head.getName().equals(args[0])) {
-            System.out.println(head.toString());
+        if (args.length != 1) {
+            System.out.println("Wrong number of arguments.");
             return;
         }
-        if (head.containsNameRecursive(args[0])) {
-            return;
+        if (!findRecursive(currentDirectory, args[0])) {
+            System.out.println("Directory not found.");
         }
-        System.out.println("Directory not found.");
+    }
+
+    private boolean findRecursive(FileSystemNode node, String searchName) {
+        boolean found = false;
+        if (node.getName().equals(searchName)) {
+            System.out.println(node.toString());
+            found = true;
+        }
+        if (node.isFolder()) {
+            for (FileSystemNode child : ((FolderNode) node).getChildren()) {
+                if (findRecursive(child, searchName)) {
+                    found = true;
+                }
+            }
+        }
+        return found;
     }
 
     /**
@@ -170,7 +187,7 @@ public class Navigator {
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("-d")) {
                 directoriesOnly = true;
-            } else if (args[i].equals("-l") && i + 1 < args.length) {
+            } else if (args[i].equals("-l") && i < args.length - 1) {
                 String level = args[i + 1];
                 if (level.charAt(0) == '-') {
                     System.out.println("Level cannot be negative.");
@@ -187,7 +204,7 @@ public class Navigator {
                 maxDepth = 0;
                 for (int j = start; j < level.length(); j++) {
                     int digit = level.charAt(j) - '0';
-                    if (digit < 0 || digit > 9 || maxDepth > (Integer.MAX_VALUE - digit) / 10) {
+                    if (digit < 0 || digit > 9) {
                         System.out.println("Invalid level: " + level);
                         return;
                     }
@@ -232,7 +249,7 @@ public class Navigator {
      */
     private void count(String[] args) {
         // TODO: call a counting method on currentDirectory
-        System.out.println(currentDirectory.getTotalNodeCount());
+        System.out.println(currentDirectory.getTotalNodeCount() - 1);
     }
 
     /**
