@@ -35,11 +35,18 @@ public class BinaryNode<E extends Comparable<E>> {
 		return height;
 	}
 
+	public void updateHeight() {
+		// temp
+	}
+
 	public void setValue(E value) {
 		this.value = value;
 	}
 
 	public void setLeft(BinaryNode<E> left) {
+		if (this.left == null) {
+			this.setHeight(height + 1);
+		}
 		this.left = left;
 		if (left != null) {
 			left.setParent(this);
@@ -47,6 +54,9 @@ public class BinaryNode<E extends Comparable<E>> {
 	}
 
 	public void setRight(BinaryNode<E> right) {
+		if (this.right == null) {
+			this.setHeight(height + 1);
+		}
 		this.right = right;
 		if (right != null) {
 			right.setParent(this);
@@ -75,7 +85,6 @@ public class BinaryNode<E extends Comparable<E>> {
 
 	public String toString() {
 		return value.toString();
-
 	}
 
 }

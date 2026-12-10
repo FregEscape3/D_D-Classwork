@@ -14,6 +14,9 @@ public class MyBST<E extends Comparable<E>> {
 	}
 
 	public int getHeight() {
+		if (root == null) {
+			return -1;
+		}
 		return root.getHeight();
 	}
 
@@ -21,7 +24,7 @@ public class MyBST<E extends Comparable<E>> {
 	public boolean contains(E value) {
 		BinaryNode<E> currentNode = root;
 		while (currentNode != null) {
-			if (value == currentNode.getValue()) {
+			if (value.compareTo(currentNode.getValue()) == 0) {
 				return true;
 			} else if (value.compareTo((E) currentNode.getValue()) > 0) {
 				currentNode = currentNode.getRight();
@@ -89,44 +92,52 @@ public class MyBST<E extends Comparable<E>> {
 			currentNode.setValue(predecessor.getValue());
 			currentNode = predecessor;
 		}
-		BinaryNode<E> child = currentNode.getLeft();
-		if (currentNode.hasRight()) {
+		BinaryNode<E> child;
+		if (currentNode.hasLeft()) {
+			child = currentNode.getLeft();
+		} else {
 			child = currentNode.getRight();
 		}
 		BinaryNode<E> parent = currentNode.getParent();
 		if (parent == null) {
 			root = child;
+
+			if (root != null) {
+				root.setParent(null);
+			}
 		} else if (parent.getLeft() == currentNode) {
 			parent.setLeft(child);
 		} else {
 			parent.setRight(child);
 		}
-		if (child != null) {
-			child.setParent(parent);
-		}
+		currentNode.setParent(null);
+		currentNode.setLeft(null);
+		currentNode.setRight(null);
 		return true;
 	}
 
 	// Returns the minimum in the tree
 	public E min() {
+		if (root == null) {
+			return null;
+		}
 		BinaryNode<E> currentNode = root;
-		BinaryNode<E> parentNode = root;
-		while (currentNode != null) {
-			parentNode = currentNode.getParent();
+		while (currentNode.hasLeft()) {
 			currentNode = currentNode.getLeft();
 		}
-		return parentNode.getValue();
+		return currentNode.getValue();
 	}
 
 	// Returns the maximum in the tree.
 	public E max() {
+		if (root == null) {
+			return null;
+		}
 		BinaryNode<E> currentNode = root;
-		BinaryNode<E> parentNode = root;
-		while (currentNode != null) {
-			parentNode = currentNode.getParent();
+		while (currentNode.hasRight()) {
 			currentNode = currentNode.getRight();
 		}
-		return parentNode.getValue();
+		return currentNode.getValue();
 	}
 
 	// Returns a bracket-surrounded, comma separated list of the contents of the
